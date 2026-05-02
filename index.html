@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenRouter API Tester</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h1>OpenRouter API Tester</h1>
+            </div>
+            <p class="subtitle">Test and validate OpenRouter model responses</p>
+        </header>
+
+        <main class="main-content">
+            <!-- API Key Section -->
+            <section class="card api-key-section">
+                <div class="card-header">
+                    <h2>
+                        <span class="icon">🔑</span>
+                        API Configuration
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="apiKey">OpenRouter API Key</label>
+                        <div class="input-wrapper">
+                            <input
+                                type="password"
+                                id="apiKey"
+                                placeholder="sk-or-..."
+                                autocomplete="off"
+                            >
+                            <button class="btn-icon" id="toggleApiKey" title="Toggle visibility">
+                                <span class="eye-icon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button class="btn btn-primary" id="loadModels">
+                            <span class="btn-text">Load Models</span>
+                            <span class="btn-loader"></span>
+                        </button>
+                        <button class="btn btn-secondary" id="saveKey">
+                            <span class="btn-text">Save Key</span>
+                        </button>
+                    </div>
+                    <div class="status-message" id="apiStatus"></div>
+                </div>
+            </section>
+
+            <!-- Model Selection -->
+            <section class="card model-section" id="modelSection" style="display: none;">
+                <div class="card-header">
+                    <h2>
+                        <span class="icon">🤖</span>
+                        Select Model
+                    </h2>
+                    <span class="model-count" id="modelCount"></span>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="modelSearch">Search Models</label>
+                        <div class="search-wrapper">
+                            <input
+                                type="text"
+                                id="modelSearch"
+                                placeholder="Search by name..."
+                                autocomplete="off"
+                            >
+                            <span class="search-icon">🔍</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="modelSelect">Available Models</label>
+                        <select id="modelSelect" class="model-select">
+                            <option value="">-- Select a model --</option>
+                        </select>
+                    </div>
+                    <div class="model-info" id="modelInfo">
+                        <span class="model-id" id="selectedModelId"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Request Builder -->
+            <section class="card request-section" id="requestSection" style="display: none;">
+                <div class="card-header">
+                    <h2>
+                        <span class="icon">✉️</span>
+                        Build Request
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <label for="systemPrompt">System Prompt</label>
+                        <textarea
+                            id="systemPrompt"
+                            rows="3"
+                            placeholder="You are a helpful assistant..."
+                        ></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="userMessage">User Message</label>
+                        <textarea
+                            id="userMessage"
+                            rows="4"
+                            placeholder="Enter your message..."
+                        ></textarea>
+                    </div>
+
+                    <div class="params-row">
+                        <div class="input-group half">
+                            <label for="temperature">Temperature: <span id="tempValue">0.7</span></label>
+                            <input
+                                type="range"
+                                id="temperature"
+                                min="0"
+                                max="2"
+                                step="0.1"
+                                value="0.7"
+                            >
+                        </div>
+                        <div class="input-group half">
+                            <label for="maxTokens">Max Tokens: <span id="tokenValue">1024</span></label>
+                            <input
+                                type="range"
+                                id="maxTokens"
+                                min="1"
+                                max="4096"
+                                step="1"
+                                value="1024"
+                            >
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-large" id="sendRequest">
+                        <span class="btn-text">Send Request</span>
+                        <span class="btn-loader"></span>
+                    </button>
+
+                    <div class="status-message" id="requestStatus"></div>
+                </div>
+            </section>
+
+            <!-- Response Display -->
+            <section class="card response-section" id="responseSection" style="display: none;">
+                <div class="card-header">
+                    <h2>
+                        <span class="icon">📄</span>
+                        Response
+                    </h2>
+                    <div class="response-meta">
+                        <span class="response-time" id="responseTime"></span>
+                        <span class="response-status" id="responseStatus"></span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="response-tabs">
+                        <button class="tab-btn active" data-tab="response">Response</button>
+                        <button class="tab-btn" data-tab="raw">Raw JSON</button>
+                    </div>
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="responseTab">
+                            <div class="response-content" id="responseContent"></div>
+                        </div>
+                        <div class="tab-pane" id="rawTab">
+                            <pre class="json-display" id="jsonDisplay"></pre>
+                        </div>
+                    </div>
+                    <button class="btn btn-copy" id="copyResponse">
+                        <span class="copy-icon">📋</span>
+                        <span>Copy Response</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>OpenRouter API Tester &mdash; Test your AI models with ease</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
